@@ -12,6 +12,25 @@
 #include <string.h>
 #include <arpa/inet.h>
 #include <errno.h>
+#include <math.h>
+
+#define MAX_HOPS 30
+#define PROBE_QTY 5
+
+enum HOPSTATUS
+{
+    HOP_NOREPLY,
+    HOP_DESTINATION,
+    HOP_ROUTER
+};
+
+enum KIND
+{
+    PROBE_NOREPLY,
+    PROBE_ECHOREPLY,
+    PROBE_TIME_EXCEEDED,
+    PROBE_UNREACHABLE
+};
 
 struct ping
 {
@@ -24,11 +43,31 @@ struct ping
     int sequence_qty;
 };
 
+struct hop
+{
+    char hop_addrs[PROBE_QTY][INET_ADDRSTRLEN];
+    double rtt[PROBE_QTY];
+    enum HOPSTATUS status;
+    int number;
+};
+
+struct traceroute
+{
+    struct hop hops[MAX_HOPS];
+    int hop_count;
+};
+
+struct probe_stats
+{
+    int kind;
+    char recvAddr[INET_ADDRSTRLEN];
+    double rtt;
+    int reply_ttl;
+};
 
 uint16_t checksumICMP(const void *data, int length);
-int kittyPing(const char *addr, struct ping* out, int Seq_Qty);
-
-
+int kittyPing(const char *addr, struct ping *out, int Seq_Qty);
+int kittyProbe(int socket_fd, const struct sockaddr_in *dest, uint16_t id, uint16_t seq, struct probe_stats *out, int ttl);
+int kittyTraceroute(const char *addr, struct traceroute *out);
 
 #endif
-
