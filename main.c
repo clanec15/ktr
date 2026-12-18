@@ -31,7 +31,7 @@ int main(int argc, char *argv[])
         printf("Sent Packets: %i\nReceived Packets: %i\nLoss Percentage: %0.2f%%\n", test.sent, test.received, test.loss_percentage);
     }
 
-    printf("Tracerouting to %s ...\n", argv[1]);
+    printf("Tracerouting to %s (%s)...\n", argv[1], test.addr);
     if (kittyTraceroute(argv[1], &testT) == -1)
     {
         fprintf(stderr, "Error: something went wrong\n");
