@@ -13,9 +13,12 @@
 #include <arpa/inet.h>
 #include <errno.h>
 #include <math.h>
+#include <netdb.h>
 
 #define MAX_HOPS 30
 #define PROBE_QTY 5
+#define MAX_TIMEOUT_USEC_TR 50000
+#define MAX_TIMEOUT_SEC_PING 1
 
 enum HOPSTATUS
 {
@@ -69,5 +72,6 @@ uint16_t checksumICMP(const void *data, int length);
 int kittyPing(const char *addr, struct ping *out, int Seq_Qty);
 int kittyProbe(int socket_fd, const struct sockaddr_in *dest, uint16_t id, uint16_t seq, struct probe_stats *out, int ttl);
 int kittyTraceroute(const char *addr, struct traceroute *out);
+int resolve(const char *name, struct sockaddr_in *out);
 
 #endif

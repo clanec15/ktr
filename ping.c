@@ -24,7 +24,7 @@ int kittyPing(const char *addrIn, struct ping *out, int Seq_Qty)
     }
 
     struct timeval tv;
-    tv.tv_sec = 1;
+    tv.tv_sec = MAX_TIMEOUT_SEC_PING;
     tv.tv_usec = 0;
     // Timeout set with tv
     if (setsockopt(sfd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv)) == -1)
@@ -37,12 +37,8 @@ int kittyPing(const char *addrIn, struct ping *out, int Seq_Qty)
     uint16_t id = (uint16_t)getpid();
 
     struct sockaddr_in addr;
-    memset(&addr, 0, sizeof(addr));
-
-    addr.sin_family = AF_INET;
-    if (inet_pton(AF_INET, addrIn, &addr.sin_addr) != 1)
+    if (resolve(addrIn, &addr) == 1)
     {
-        perror("inet_pton");
         close(sfd);
         return -1;
     }

@@ -3,19 +3,22 @@
 int main(int argc, char *argv[])
 {
 
-    if(argc < 2){
+    if (argc < 2)
+    {
         fprintf(stderr, "usage: %s [IP]\n", argv[0]);
         return EXIT_FAILURE;
     }
 
     struct ping test;
     struct traceroute testT;
-    printf("Pinging %s ...\n", argv[1]);
+
     if (kittyPing(argv[1], &test, 10) == -1)
     {
         fprintf(stderr, "Error: something went wrong\n");
         return EXIT_FAILURE;
     }
+
+    printf("Pinging %s (%s)...\n", argv[1], test.addr);
 
     if (test.received > 0)
     {
@@ -29,35 +32,45 @@ int main(int argc, char *argv[])
     }
 
     printf("Tracerouting to %s ...\n", argv[1]);
-    if(kittyTraceroute(argv[1], &testT) == -1){
+    if (kittyTraceroute(argv[1], &testT) == -1)
+    {
         fprintf(stderr, "Error: something went wrong\n");
         return EXIT_FAILURE;
     }
 
     printf("Traceroute stats:\n");
     printf("Hop No.\t\t\t Hop Addr.\t\t\t   Probes (ms)\n");
-    if(testT.hop_count > 0){
-        for(int hop = 0; hop < testT.hop_count; hop++)
+    if (testT.hop_count > 0)
+    {
+        for (int hop = 0; hop < testT.hop_count; hop++)
         {
-            const char *lastAddr = "";
             struct hop currHop = testT.hops[hop];
+
+            const char *lastAddr = "";
+
             printf("%-8i\t\t ", currHop.number);
-            
-            for(int probe = 0; probe < PROBE_QTY; probe++){
-                if(currHop.hop_addrs[probe][0] != '\0' && strcmp(lastAddr, currHop.hop_addrs[probe])){
+
+            for (int probe = 0; probe < PROBE_QTY; probe++)
+            {
+                if (currHop.hop_addrs[probe][0] != '\0' && strcmp(lastAddr, currHop.hop_addrs[probe]))
+                {
                     printf("%-16s\t\t ", currHop.hop_addrs[probe]);
                     lastAddr = currHop.hop_addrs[probe];
-                } 
-                if(isnan(currHop.rtt[probe])){
-                    printf("*\t");
-                } else {
+                }
+                if (isnan(currHop.rtt[probe]))
+                {
+                    printf("%-5c\t", '*');
+                }
+                else
+                {
                     printf("%8.3fms\t", currHop.rtt[probe]);
                 }
             }
             printf("\n");
         }
-
-    } else {
+    }
+    else
+    {
         printf("ERROR\n");
     }
 

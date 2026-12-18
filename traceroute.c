@@ -1,7 +1,7 @@
 #include "./include/traceroute.h"
 #include <stdbool.h>
 
-int kittyTraceroute(const char *addrIN, struct traceroute *out)
+int kittyTraceroute(const char *addrIn, struct traceroute *out)
 {
 	if (out == NULL)
 	{
@@ -19,7 +19,7 @@ int kittyTraceroute(const char *addrIN, struct traceroute *out)
 
 	struct timeval tv;
 	tv.tv_sec = 0;
-	tv.tv_usec = 300000;
+	tv.tv_usec = MAX_TIMEOUT_USEC_TR;
 	// Timeout set with tv
 	if (setsockopt(socket_fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv)) == -1)
 	{
@@ -29,12 +29,8 @@ int kittyTraceroute(const char *addrIN, struct traceroute *out)
 	}
 
 	struct sockaddr_in addr;
-	memset(&addr, 0, sizeof(addr));
-
-	addr.sin_family = AF_INET;
-	if (inet_pton(AF_INET, addrIN, &addr.sin_addr) != 1)
+	if (resolve(addrIn, &addr) == 1)
 	{
-		perror("inet_pton");
 		close(socket_fd);
 		return -1;
 	}
